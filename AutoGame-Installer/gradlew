@@ -1,0 +1,14 @@
+#!/bin/sh
+# AutoGame Installer build launcher.
+# This source archive intentionally uses the system Gradle installation.
+# On Termux: pkg install gradle
+set -eu
+
+if ! command -v gradle >/dev/null 2>&1; then
+    echo "ERROR: Gradle is not installed or is not in PATH." >&2
+    echo "Termux: run: pkg install gradle" >&2
+    echo "Then retry: ./gradlew assembleDebug" >&2
+    exit 127
+fi
+
+exec gradle "$@"

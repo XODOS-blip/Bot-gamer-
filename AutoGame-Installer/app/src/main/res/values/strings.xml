@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AutoGame Installer</string>
+    <string name="accessibility_service_description">Este servicio permite a AutoGame Installer detectar e interactuar con los botones de instalación de Google Play para automatizar la cola de instalaciones. Solo se usa dentro de Google Play Store. No recopila datos personales ni realiza acciones fuera de las instalaciones solicitadas por el usuario.</string>
+    <string name="paste_link_hint">Pega aquí el enlace de Google Play…</string>
+    <string name="add_link">Agregar enlace</string>
+    <string name="start_queue">Iniciar cola</string>
+    <string name="pause">Pausar</string>
+    <string name="resume">Reanudar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="clear_list">Limpiar lista</string>
+    <string name="enable_accessibility">Activar Accesibilidad</string>
+    <string name="accessibility_required">Se requiere el servicio de Accesibilidad para automatizar las instalaciones.</string>
+    <string name="status_waiting">En espera</string>
+    <string name="status_preparing">Preparando</string>
+    <string name="status_opening">Abriendo Google Play</string>
+    <string name="status_installing">Esperando instalación</string>
+    <string name="status_installed">Instalado</string>
+    <string name="status_needs_confirmation">Requiere confirmación</string>
+    <string name="status_error">Error</string>
+    <string name="status_cancelled">Cancelado</string>
+    <string name="queue_empty">La cola está vacía. Agrega enlaces de Google Play.</string>
+    <string name="invalid_link">Enlace no válido. Debe ser un enlace de Google Play.</string>
+    <string name="link_added">Enlace agregado</string>
+    <string name="already_in_queue">Este juego ya está en la cola</string>
+    <string name="history_title">Historial de actividad</string>
+    <string name="no_history">Sin actividad aún</string>
+    <string name="retry">Reintentar</string>
+    <string name="remove">Eliminar</string>
+    <string name="user_intervention_needed">Se necesita intervención del usuario. Completa la confirmación en Google Play y vuelve a esta app.</string>
+</resources>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Background circle -->
+    <path
+        android:fillColor="#58A6FF"
+        android:pathData="M54,54m-40,0a40,40 0,1 1,80 0a40,40 0,1 1,-80 0" />
+    <!-- Game controller simplified -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,48 h48 a8,8 0 0 1 8,8 v8 a8,8 0 0 1 -8,8 h-48 a8,8 0 0 1 -8,-8 v-8 a8,8 0 0 1 8,-8 z" />
+    <!-- D-pad -->
+    <path
+        android:fillColor="#161B22"
+        android:pathData="M38,54 h6 v4 h-6 z M40,52 h2 v8 h-2 z" />
+    <!-- Buttons -->
+    <path
+        android:fillColor="#161B22"
+        android:pathData="M66,54 m-3,0 a3,3 0 1,1 6,0 a3,3 0 1,1 -6,0" />
+    <path
+        android:fillColor="#161B22"
+        android:pathData="M72,58 m-3,0 a3,3 0 1,1 6,0 a3,3 0 1,1 -6,0" />
+    <!-- Download arrow -->
+    <path
+        android:fillColor="#3FB950"
+        android:pathData="M54,28 L54,42 M48,38 L54,44 L60,38"
+        android:strokeWidth="3"
+        android:strokeColor="#3FB950"
+        android:fillType="nonZero" />
+</vector>
