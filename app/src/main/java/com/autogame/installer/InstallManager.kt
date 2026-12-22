@@ -14,7 +14,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.isActive
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -95,7 +95,7 @@ class InstallManager(private val context: Context) {
     }
 
     private suspend fun processQueue() {
-        while (isActive) {
+        while (currentCoroutineContext().isActive) {
             when (_queueState.value) {
                 QueueState.PAUSED -> {
                     delay(500)
@@ -143,7 +143,7 @@ class InstallManager(private val context: Context) {
             val startTime = System.currentTimeMillis()
             var needsConfirmationReported = false
 
-            while (isActive && _queueState.value == QueueState.RUNNING) {
+            while (currentCoroutineContext().isActive && _queueState.value == QueueState.RUNNING) {
                 if (isPackageInstalled(item.packageName)) {
                     queue.updateStatus(item.id, InstallStatus.INSTALLED)
                     InstallAccessibilityService.currentTargetPackage = null

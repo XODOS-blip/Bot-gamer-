@@ -153,3 +153,11 @@ MIT License. Ver archivo [LICENSE](LICENSE).
 ## Aviso legal
 
 Esta aplicación está pensada para uso personal y legítimo. Respeta los términos de servicio de Google Play y las leyes de tu país. El uso indebido es responsabilidad del usuario.
+
+
+### Corrección de compilación (diciembre de 2026)
+
+El registro de GitHub Actions identificó dos usos incorrectos de `isActive` en
+`InstallManager.kt`. Los bucles suspendidos ahora consultan
+`currentCoroutineContext().isActive`, que es el contexto de corrutina correcto.
+El workflow fija Gradle 8.9 para mantener la versión prevista por el proyecto.
