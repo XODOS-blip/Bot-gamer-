@@ -9,10 +9,13 @@ Aplicación Android que automatiza la instalación secuencial de juegos y aplica
 - Controles: Iniciar, Pausar, Reanudar, Cancelar.
 - Estados claros por cada juego (En espera, Instalando, Instalado, Requiere confirmación, Error…).
 - Historial de actividad.
+- Servicio en primer plano con notificación persistente mientras se procesa una cola iniciada por el usuario, para mejorar la continuidad al cambiar de aplicación o apagar la pantalla.
 - Interfaz oscura con Material Design 3.
 - Compilación automática con GitHub Actions.
 
 ## Limitaciones importantes (seguridad de Android)
+
+El servicio en primer plano ayuda a que la cola siga activa al cambiar de aplicación, pero Android puede detener procesos por ahorro de batería, reinicios o restricciones del fabricante. La cola actual reside en memoria y no se garantiza que sobreviva a la terminación del proceso o al reinicio del dispositivo. Para máxima fiabilidad, mantén la notificación activa y desactiva la optimización de batería solo si Android ofrece esa opción para esta app.
 
 Android y Google Play **exigen confirmaciones** que una aplicación normal **no puede aceptar automáticamente**:
 
@@ -35,11 +38,12 @@ Cuando el servicio detecta este tipo de pantallas, marca el ítem como **“Requ
 
 1. Instala el APK.
 2. Abre la app → pulsa **Activar Accesibilidad** y habilita **AutoGame Installer**.
-3. Pega un enlace de Google Play (ejemplo: `https://play.google.com/store/apps/details?id=com.ejemplo.juego`).
-4. Pulsa **Agregar enlace**. Repite para más juegos.
+3. Pega uno o varios enlaces de Google Play (uno por línea; ejemplo: `https://play.google.com/store/apps/details?id=com.ejemplo.juego`).
+4. Pulsa **Agregar enlace**. La app conserva el orden: primero el primer enlace, después el segundo y luego el tercero.
 5. Pulsa **Iniciar cola**.
-6. La app abrirá Google Play y, cuando sea posible, pulsará el botón Instalar.
-7. Si aparece “Requiere confirmación”, completa el paso en Play Store y regresa; la cola continuará.
+6. La app mostrará una notificación de servicio en primer plano y abrirá Google Play para cada enlace, uno por uno.
+7. Cuando Play Store permita una acción de instalación normal, el servicio de Accesibilidad puede pulsar ese botón.
+8. Si aparece “Requiere confirmación”, completa el paso en Play Store; la cola seguirá comprobando el resultado y avanzará cuando termine o se agote el tiempo de espera.
 
 ## Estructura del proyecto
 
@@ -54,6 +58,7 @@ AutoGame-Installer/
 │   │   │   ├── InstallManager.kt
 │   │   │   ├── AccessibilityBot.kt
 │   │   │   ├── InstallAccessibilityService.kt
+│   │   │   ├── QueueKeepAliveService.kt
 │   │   │   └── QueueAdapter.kt
 │   │   ├── res/
 │   │   └── AndroidManifest.xml
@@ -86,10 +91,11 @@ AutoGame-Installer/
 git clone <tu-repositorio>
 cd AutoGame-Installer
 
-# Generar wrapper si no existe
-gradle wrapper --gradle-version 8.9
+# Si Gradle 8.9 está instalado, compilar directamente
+gradle assembleDebug
 
-# Compilar APK de depuración
+# O generar el wrapper una sola vez y después usarlo
+gradle wrapper --gradle-version 8.9
 ./gradlew assembleDebug
 
 # El APK estará en:
@@ -128,8 +134,8 @@ am start -a android.intent.action.VIEW -d file:///ruta/al/app-debug.apk -t appli
 El archivo `.github/workflows/android.yml`:
 
 1. Se activa en push/PR a `main` o `master`.
-2. Configura JDK 17 y Android SDK.
-3. Ejecuta `./gradlew assembleDebug`.
+2. Configura JDK 17, Gradle 8.9 y los paquetes Android SDK requeridos.
+3. Ejecuta `gradle assembleDebug` (sin depender de un `gradle-wrapper.jar` ausente).
 4. Sube el APK como artefacto (`AutoGame-Installer-debug`).
 
 Descarga el artefacto desde la pestaña **Actions** del repositorio.

@@ -92,7 +92,7 @@
                         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="@string/paste_link_hint"
+                        android:hint="Pega uno o varios enlaces de Google Play (uno por línea)"
                         app:boxStrokeColor="@color/primary"
                         app:hintTextColor="@color/on_surface_variant">
 
@@ -100,7 +100,7 @@
                             android:id="@+id/etLink"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:inputType="textUri"
+                            android:inputType="textUri|textMultiLine"
                             android:maxLines="3"
                             android:textColor="@color/on_surface"
                             android:textColorHint="@color/on_surface_variant" />

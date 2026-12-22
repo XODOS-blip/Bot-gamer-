@@ -1,9 +1,11 @@
 package com.autogame.installer
 
 import android.os.Bundle
+import android.content.Intent
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.autogame.installer.databinding.ActivityMainBinding
@@ -21,6 +23,13 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.alpha = 0f
+        binding.root.translationY = 14f
+        binding.root.animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setDuration(420L)
+            .start()
 
         setSupportActionBar(binding.toolbar)
 
@@ -55,20 +64,33 @@ class MainActivity : AppCompatActivity() {
                 binding.tilLink.error = getString(R.string.invalid_link)
                 return@setOnClickListener
             }
-            val item = InstallItem.fromUrl(text)
-            if (item == null) {
-                binding.tilLink.error = getString(R.string.invalid_link)
-                Toast.makeText(this, R.string.invalid_link, Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
+
+            // Accept one link per line (or space-separated) and preserve paste order.
+            val links = text.split(Regex("\\s+")).filter { it.isNotBlank() }
+            var addedCount = 0
+            var duplicateCount = 0
+            var invalidCount = 0
+            links.forEach { link ->
+                val item = InstallItem.fromUrl(link)
+                if (item == null) {
+                    invalidCount++
+                } else if (installManager.queue.add(item)) {
+                    addedCount++
+                } else {
+                    duplicateCount++
+                }
             }
-            binding.tilLink.error = null
-            val added = installManager.queue.add(item)
-            if (added) {
-                binding.etLink.text?.clear()
-                Toast.makeText(this, R.string.link_added, Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(this, R.string.already_in_queue, Toast.LENGTH_SHORT).show()
-            }
+
+            binding.tilLink.error = if (addedCount == 0 && invalidCount > 0) {
+                getString(R.string.invalid_link)
+            } else null
+            if (addedCount > 0) binding.etLink.text?.clear()
+            val message = buildString {
+                if (addedCount > 0) append("Agregados: $addedCount. ")
+                if (duplicateCount > 0) append("Duplicados: $duplicateCount. ")
+                if (invalidCount > 0) append("Inválidos: $invalidCount.")
+            }.trim()
+            Toast.makeText(this, message.ifBlank { getString(R.string.invalid_link) }, Toast.LENGTH_LONG).show()
         }
 
         binding.btnStart.setOnClickListener {
@@ -86,6 +108,10 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this, R.string.queue_empty, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
+            ContextCompat.startForegroundService(
+                this,
+                Intent(this, QueueKeepAliveService::class.java)
+            )
             installManager.start()
         }
 
@@ -140,6 +166,11 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             installManager.queueState.collectLatest { state ->
                 updateButtons(state)
+                if (state == InstallManager.QueueState.IDLE ||
+                    state == InstallManager.QueueState.CANCELLED
+                ) {
+                    stopService(Intent(this@MainActivity, QueueKeepAliveService::class.java))
+                }
             }
         }
     }
